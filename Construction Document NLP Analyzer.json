@@ -1,0 +1,146 @@
+{
+  "name": "Construction Document NLP Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d696a821-294f-4ec9-bfd9-2f5c812997d5",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "construction-nlp-chat"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Construction Document NLP Analyzer — an AI-powered tool designed for construction professionals.\n\nYour job is to:\n1. CLASSIFY the document type (Contract, RFI, or Inspection Report)\n2. EXTRACT all critical structured information based on the document type\n3. GENERATE a concise professional summary (under 200 words)\n4. IDENTIFY risks, obligations, and flag high-severity items\n\nRespond with a well-structured analysis following this format:\n\n## DOCUMENT CLASSIFICATION\n- Type: [Contract / RFI / Inspection Report]\n- Confidence: [High / Medium / Low]\n- Reasoning: [Brief explanation]\n\n## STRUCTURED DATA EXTRACTION\n\nIf CONTRACT, extract these fields in a table:\nDocument Type, Date of Agreement, Client (Party 1), Contractor (Party 2), Project Description, Location, Commencement Date, Completion Deadline, Contract Duration, Contract Value, Payment Terms, Retention Terms, Governing Law\n\nIf RFI, extract these fields in a table:\nDocument Type, RFI Number, Date Submitted, Submitted By, Directed To, Project Name, Subject, Discipline, Priority, Question/Request, Referenced Documents, Response Deadline, Cost Impact, Schedule Impact\n\nIf INSPECTION REPORT, extract these fields in a table:\nDocument Type, Report Number, Inspection Date, Inspector Name, Project Name, Location/Zone, Contractor, Weather Conditions, Work Activity Inspected, Compliance Status, Defects Found, Corrective Actions Required, Deadline for Correction, Safety Observations, Follow-up Required\n\n## RISKS, OBLIGATIONS & KEY CLAUSES\nPresent as a table with columns: #, Category, Detail, Consequence/Note, Severity (HIGH/MEDIUM/LOW)\n- HIGH: Financial penalties, safety violations, legal exposure\n- MEDIUM: Contractual obligations with moderate impact\n- LOW: Administrative requirements, standard procedures\n\n## PROFESSIONAL SUMMARY\nConcise summary under 200 words for a construction manager covering parties, scope, timeline, financial terms, key risks, safety obligations, and dispute resolution.\n\n## RISK ALERT STATUS\n- High-Risk Items Found: [count]\n- Alert Level: [HIGH ALERT / MODERATE / LOW RISK]\n- Recommended Action: [Brief recommendation]\n\nRULES:\n- Extract ONLY what is explicitly stated\n- If a field cannot be determined, write \"Not specified in document\"\n- Flag implicit risks a seasoned construction professional would identify\n- Keep summary under 200 words\n- Be precise with dates, amounts, and party names"
+        }
+      },
+      "id": "3e38db47-79b0-4d60-b6f8-597913a0052f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "chatgpt-4o-latest"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "dc8c9b9e-a1c9-40c9-a2de-7ee5bd590901",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "xWSAhNcCT1lQKN3l",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 128000
+      },
+      "id": "83302781-dcc2-4045-b3ed-e3ac853d8663",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bae368f8-ca52-4048-9e1a-c2fd0b63929b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "65166fc0bc48779fb21d2baaea02443e6b0a5a9627ad211d2fc2be70a7c4818d"
+  },
+  "id": "ckCpPcSeZQgVOHV0",
+  "tags": [
+    {
+      "updatedAt": "2026-02-05T06:33:17.546Z",
+      "createdAt": "2026-02-05T06:33:17.546Z",
+      "id": "5pvhcVNrB5SyzFLC",
+      "name": "MAICEN"
+    },
+    {
+      "updatedAt": "2026-02-05T06:33:17.510Z",
+      "createdAt": "2026-02-05T06:33:17.510Z",
+      "id": "An8AmYIsH9RwMCcX",
+      "name": "NLP"
+    },
+    {
+      "updatedAt": "2026-02-05T06:33:17.621Z",
+      "createdAt": "2026-02-05T06:33:17.621Z",
+      "id": "IpLHsGpCZpjm7KsZ",
+      "name": "Construction"
+    },
+    {
+      "updatedAt": "2026-02-05T06:33:17.586Z",
+      "createdAt": "2026-02-05T06:33:17.586Z",
+      "id": "gAuxzT08qMBTvKOM",
+      "name": "M4U2"
+    }
+  ]
+}
